@@ -1,0 +1,41 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(InventorInteropPath)' == ''">
+    <InventorInteropPath Condition="Exists('$(MSBuildThisFileDirectory)lib\Autodesk.Inventor.Interop.dll')">$(MSBuildThisFileDirectory)lib\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2026\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2026\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2026\Bin\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2026\Bin\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2025\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2025\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2025\Bin\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2025\Bin\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2024\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2024\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2024\Bin\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2024\Bin\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2023\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2023\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2023\Bin\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2023\Bin\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2022\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2022\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2022\Bin\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2022\Bin\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2021\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2021\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2021\Bin\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2021\Bin\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2020\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2020\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+    <InventorInteropPath Condition="'$(InventorInteropPath)' == '' and Exists('C:\Program Files\Autodesk\Inventor 2020\Bin\Autodesk.Inventor.Interop.dll')">C:\Program Files\Autodesk\Inventor 2020\Bin\Autodesk.Inventor.Interop.dll</InventorInteropPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(RequiresInventorInterop)' == 'true'">
+    <Reference Include="Autodesk.Inventor.Interop">
+      <HintPath>$(InventorInteropPath)</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="VerifyInventorInterop" BeforeTargets="ResolveAssemblyReferences" Condition="'$(RequiresInventorInterop)' == 'true'">
+    <Error Condition="'$(InventorInteropPath)' == '' or !Exists('$(InventorInteropPath)')"
+           Text="Không tìm thấy Autodesk.Inventor.Interop.dll. Vui lòng cài Autodesk Inventor trên Windows, sao chép tệp vào thư mục lib\, hoặc truyền tham số -p:InventorInteropPath=&quot;duong_dan\Autodesk.Inventor.Interop.dll&quot;." />
+  </Target>
+</Project>

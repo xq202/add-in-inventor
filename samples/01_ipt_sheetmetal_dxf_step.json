@@ -1,0 +1,53 @@
+{
+  "SchemaVersion": "1.0",
+  "Description": "Chuẩn hóa Revision, khai triển kim loại tấm ra DXF (nếu là Sheet Metal) và xuất STEP 3D cho file .ipt",
+  "Variables": {
+    "outputDir": "{FileDir}\\Release",
+    "revision": "R01"
+  },
+  "Steps": [
+    {
+      "Order": 1,
+      "Name": "Kiểm tra lỗi mô hình",
+      "ActionType": "HealthCheck",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "failOnIssues": "false"
+      }
+    },
+    {
+      "Order": 2,
+      "Name": "Cập nhật Revision",
+      "ActionType": "SetIProperty",
+      "Enabled": true,
+      "ContinueOnError": false,
+      "Parameters": {
+        "set": "Summary",
+        "name": "Revision Number",
+        "value": "{revision}"
+      }
+    },
+    {
+      "Order": 3,
+      "Name": "Xuất Flat Pattern DXF (nếu là Sheet Metal)",
+      "ActionType": "ExportFlatPatternDxf",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "outputPath": "{outputDir}\\DXF\\{PartNumber}_{Material}_{Thickness}mm.dxf",
+        "onlyIfSheetMetal": "true"
+      }
+    },
+    {
+      "Order": 4,
+      "Name": "Xuất file 3D STEP",
+      "ActionType": "ExportStep",
+      "Enabled": true,
+      "ContinueOnError": false,
+      "Parameters": {
+        "outputPath": "{outputDir}\\STEP\\{PartNumber}_{revision}.stp"
+      }
+    }
+  ]
+}

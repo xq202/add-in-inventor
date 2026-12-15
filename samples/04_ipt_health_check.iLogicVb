@@ -1,0 +1,19 @@
+' Quy tắc iLogic mẫu cho InventorFlow (.ipt)
+' Kiểm tra xem vật liệu còn là Generic không và ghi kích thước bao (mm) vào iProperties tùy chỉnh (Custom).
+
+Dim doc As PartDocument = TryCast(ThisDoc.Document, PartDocument)
+If doc Is Nothing Then Return
+
+Dim currentMaterial As String = iProperties.Material
+If String.IsNullOrWhiteSpace(currentMaterial) OrElse currentMaterial.Equals("Generic", StringComparison.OrdinalIgnoreCase) Then
+    Logger.Warn("InventorFlow Kiểm tra: Vật liệu vẫn đang là Generic trong " & doc.DisplayName)
+End If
+
+Dim rangeBox As Box = doc.ComponentDefinition.RangeBox
+Dim lenMm As Double = Math.Round((rangeBox.MaxPoint.X - rangeBox.MinPoint.X) * 10.0, 2)
+Dim widMm As Double = Math.Round((rangeBox.MaxPoint.Y - rangeBox.MinPoint.Y) * 10.0, 2)
+Dim thkMm As Double = Math.Round((rangeBox.MaxPoint.Z - rangeBox.MinPoint.Z) * 10.0, 2)
+
+iProperties.Value("Custom", "Extents_X_mm") = lenMm
+iProperties.Value("Custom", "Extents_Y_mm") = widMm
+iProperties.Value("Custom", "Extents_Z_mm") = thkMm

@@ -1,0 +1,49 @@
+{
+  "SchemaVersion": "1.0",
+  "Description": "Cập nhật toàn bộ sheet bản vẽ (.idw/.dwg) và xuất đồng thời PDF + AutoCAD DWG",
+  "Variables": {
+    "outputDir": "{FileDir}\\Release"
+  },
+  "Steps": [
+    {
+      "Order": 1,
+      "Name": "Cập nhật các Sheet bản vẽ",
+      "ActionType": "UpdateDrawingSheets",
+      "Enabled": true,
+      "ContinueOnError": false,
+      "Parameters": {}
+    },
+    {
+      "Order": 2,
+      "Name": "Kiểm tra view lỗi trên bản vẽ",
+      "ActionType": "HealthCheck",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "failOnIssues": "false"
+      }
+    },
+    {
+      "Order": 3,
+      "Name": "Xuất PDF toàn bộ các trang",
+      "ActionType": "ExportPdf",
+      "Enabled": true,
+      "ContinueOnError": false,
+      "Parameters": {
+        "outputPath": "{outputDir}\\PDF\\{FileName}_{Revision}.pdf",
+        "allSheets": "true"
+      }
+    },
+    {
+      "Order": 4,
+      "Name": "Xuất bản vẽ AutoCAD DWG",
+      "ActionType": "ExportDwg",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "outputPath": "{outputDir}\\DWG\\{FileName}_{Revision}.dwg",
+        "iniConfigPath": ""
+      }
+    }
+  ]
+}

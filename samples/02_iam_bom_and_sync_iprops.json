@@ -1,0 +1,41 @@
+{
+  "SchemaVersion": "1.0",
+  "Description": "Đồng bộ iProperties từ cụm lắp ráp (.iam) xuống toàn bộ chi tiết con và xuất BOM Structured ra CSV",
+  "Variables": {
+    "outputDir": "{FileDir}\\Release"
+  },
+  "Steps": [
+    {
+      "Order": 1,
+      "Name": "Kiểm tra ràng buộc lắp ráp",
+      "ActionType": "HealthCheck",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "failOnIssues": "false"
+      }
+    },
+    {
+      "Order": 2,
+      "Name": "Đồng bộ Project & Revision xuống chi tiết con",
+      "ActionType": "SyncIPropertiesToChildren",
+      "Enabled": true,
+      "ContinueOnError": false,
+      "Parameters": {
+        "properties": "Project,Designer,Revision Number"
+      }
+    },
+    {
+      "Order": 3,
+      "Name": "Xuất BOM Structured ra CSV",
+      "ActionType": "ExportBomCsv",
+      "Enabled": true,
+      "ContinueOnError": false,
+      "Parameters": {
+        "outputPath": "{outputDir}\\BOM\\{FileName}_BOM_{Date}.csv",
+        "bomViewType": "Structured",
+        "includePhantom": "false"
+      }
+    }
+  ]
+}

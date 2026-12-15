@@ -1,0 +1,250 @@
+<UserControl x:Class="InventorFlow.AddIn.UI.MainControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F8FAFC"
+             FontFamily="Segoe UI"
+             FontSize="12">
+    <Grid Margin="8">
+        <TabControl x:Name="MainTabs" Background="White">
+            <!-- TAB 1: SCENARIO LIST, CRUD & MULTI-SCENARIO RUNNER -->
+            <TabItem Header="Kịch bản &amp; Chạy">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Repository Folder Bar -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                        <TextBlock Text="Kho kịch bản:" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,6,0" />
+                        <Button x:Name="BtnRefresh" Content="Làm mới" DockPanel.Dock="Right" Padding="8,3" Margin="4,0,0,0" Click="OnRefreshClick" />
+                        <Button x:Name="BtnOpenRepoFolder" Content="Mở thư mục" DockPanel.Dock="Right" Padding="8,3" Margin="4,0,0,0" Click="OnOpenRepoFolderClick" />
+                        <Button x:Name="BtnBrowseRepo" Content="Đổi thư mục..." DockPanel.Dock="Right" Padding="8,3" Margin="4,0,0,0" Click="OnBrowseRepoClick" />
+                        <TextBox x:Name="RepoPathTextBox" IsReadOnly="True" VerticalContentAlignment="Center" Padding="4,2" Background="#F1F5F9" />
+                    </DockPanel>
+
+                    <!-- CRUD & Import/Export Toolbar -->
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,6">
+                        <Button x:Name="BtnImportFiles" Content="+ Nhập tệp / ZIP" Padding="9,4" Margin="0,0,6,4" Background="#2563EB" Foreground="White" FontWeight="SemiBold" Click="OnImportFilesClick" />
+                        <Button x:Name="BtnImportFolder" Content="+ Nhập thư mục" Padding="9,4" Margin="0,0,6,4" Click="OnImportFolderClick" />
+                        <Button x:Name="BtnNewScenario" Content="+ Tạo mới" Padding="9,4" Margin="0,0,6,4" Click="OnNewScenarioClick" />
+                        <Button x:Name="BtnExportZip" Content="Xuất ZIP" Padding="9,4" Margin="0,0,10,4" Click="OnExportZipClick" />
+                        <Button x:Name="BtnMoveUp" Content="▲ Lên" Padding="7,4" Margin="0,0,4,4" Click="OnMoveUpClick" />
+                        <Button x:Name="BtnMoveDown" Content="▼ Xuống" Padding="7,4" Margin="0,0,4,4" Click="OnMoveDownClick" />
+                    </WrapPanel>
+
+                    <!-- Search & Filters -->
+                    <Grid Grid.Row="2" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="130" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="SearchTextBox" Grid.Column="0" Padding="5,3" Margin="0,0,6,0" ToolTip="Tìm theo tên, mô tả, danh mục hoặc thẻ phân loại" TextChanged="OnSearchTextChanged" />
+                        <ComboBox x:Name="DocTypeFilterCombo" Grid.Column="1" Margin="0,0,6,0" SelectionChanged="OnFilterSelectionChanged" />
+                        <ComboBox x:Name="EngineFilterCombo" Grid.Column="2" SelectionChanged="OnFilterSelectionChanged" />
+                    </Grid>
+
+                    <!-- Scenario List DataGrid -->
+                    <DataGrid x:Name="ScenariosDataGrid"
+                              Grid.Row="3"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal"
+                              HeadersVisibility="Column"
+                              BorderBrush="#CBD5E1"
+                              BorderThickness="1">
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Header="Chạy" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="44" />
+                            <DataGridTextColumn Header="Tên kịch bản" Binding="{Binding Name}" IsReadOnly="True" Width="2*" />
+                            <DataGridTextColumn Header="Loại kịch bản" Binding="{Binding EngineLabel}" IsReadOnly="True" Width="110" />
+                            <DataGridTextColumn Header="Loại tệp" Binding="{Binding TargetDocsLabel}" IsReadOnly="True" Width="90" />
+                            <DataGridTextColumn Header="Danh mục" Binding="{Binding Category}" IsReadOnly="True" Width="85" />
+                            <DataGridTemplateColumn Header="Thao tác" Width="138">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Sửa" Padding="6,2" Margin="1" Click="OnRowEditClick" Tag="{Binding Id}" />
+                                            <Button Content="Nhân bản" Padding="6,2" Margin="1" Click="OnRowDuplicateClick" Tag="{Binding Id}" />
+                                            <Button Content="Xóa" Padding="6,2" Margin="1" Foreground="#B91C1C" Click="OnRowDeleteClick" Tag="{Binding Id}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Execution Panel -->
+                    <Border Grid.Row="4"
+                            Margin="0,8,0,0"
+                            Padding="8"
+                            Background="#F1F5F9"
+                            BorderBrush="#CBD5E1"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="95" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Phạm vi chạy:" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                <ComboBox x:Name="ExecutionScopeCombo" Grid.Column="1" SelectionChanged="OnExecutionScopeChanged" />
+                                <CheckBox x:Name="DryRunCheckBox" Grid.Column="2" Content="Chạy thử (không ghi file)" VerticalAlignment="Center" Margin="10,0,0,0" />
+                            </Grid>
+
+                            <Grid x:Name="BatchFolderRow" Margin="0,0,0,6" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="95" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Thư mục CAD:" VerticalAlignment="Center" />
+                                <TextBox x:Name="BatchFolderTextBox" Grid.Column="1" Padding="4,2" Margin="0,0,4,0" />
+                                <Button x:Name="BtnBrowseBatchFolder" Grid.Column="2" Content="..." Width="28" Margin="0,0,6,0" Click="OnBrowseBatchFolderClick" />
+                                <CheckBox x:Name="BatchRecursiveCheckBox" Grid.Column="3" Content="Gồm thư mục con" IsChecked="True" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <DockPanel>
+                                <Button x:Name="BtnCancelRun" Content="Dừng" DockPanel.Dock="Right" Padding="10,5" Margin="6,0,0,0" IsEnabled="False" Click="OnCancelRunClick" />
+                                <Button x:Name="BtnRunSelected" Content="▶ Chạy kịch bản đã chọn" DockPanel.Dock="Right" Padding="12,5" Background="#16A34A" Foreground="White" FontWeight="SemiBold" Click="OnRunSelectedClick" />
+                                <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <ProgressBar x:Name="RunProgressBar" Height="8" Minimum="0" Maximum="100" Value="0" />
+                                    <TextBlock x:Name="RunStatusText" Text="Sẵn sàng" FontSize="11" Foreground="#475569" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 2: TRÌNH BIÊN TẬP -->
+            <TabItem Header="Trình biên tập">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Metadata fields -->
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="95" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="65" />
+                            <ColumnDefinition Width="140" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Tên kịch bản:" VerticalAlignment="Center" Margin="0,0,6,5" />
+                        <TextBox x:Name="EditNameTextBox" Grid.Row="0" Grid.Column="1" Padding="4,2" Margin="0,0,8,5" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Loại:" VerticalAlignment="Center" Margin="0,0,6,5" />
+                        <ComboBox x:Name="EditEngineCombo" Grid.Row="0" Grid.Column="3" Margin="0,0,0,5" SelectionChanged="OnEditEngineChanged" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Danh mục:" VerticalAlignment="Center" Margin="0,0,6,5" />
+                        <TextBox x:Name="EditCategoryTextBox" Grid.Row="1" Grid.Column="1" Padding="4,2" Margin="0,0,8,5" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Thẻ:" VerticalAlignment="Center" Margin="0,0,6,5" />
+                        <TextBox x:Name="EditTagsTextBox" Grid.Row="1" Grid.Column="3" Padding="4,2" Margin="0,0,0,5" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Mô tả:" VerticalAlignment="Center" Margin="0,0,6,5" />
+                        <TextBox x:Name="EditDescriptionTextBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Padding="4,2" Margin="0,0,0,5" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Loại tệp:" VerticalAlignment="Center" Margin="0,0,6,5" />
+                        <WrapPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,5">
+                            <CheckBox x:Name="ChkDocAny" Content="Mọi loại" Margin="0,0,10,0" />
+                            <CheckBox x:Name="ChkDocPart" Content=".ipt" Margin="0,0,10,0" />
+                            <CheckBox x:Name="ChkDocAssembly" Content=".iam" Margin="0,0,10,0" />
+                            <CheckBox x:Name="ChkDocDrawing" Content=".idw/.dwg" Margin="0,0,10,0" />
+                            <CheckBox x:Name="ChkDocPresentation" Content=".ipn" Margin="0,0,14,0" />
+                            <CheckBox x:Name="ChkStopOnError" Content="Dừng khi gặp lỗi" IsChecked="True" />
+                        </WrapPanel>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Biến (k=v):" VerticalAlignment="Top" Margin="0,3,6,0" />
+                        <TextBox x:Name="EditVariablesTextBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" Height="44" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Padding="4,2" ToolTip="Mỗi dòng một cặp khóa=giá trị, ví dụ: outputDir={FileDir}\Release" />
+                    </Grid>
+
+                    <!-- Quick JSON Step Snippets -->
+                    <WrapPanel x:Name="JsonQuickInsertPanel" Grid.Row="1" Margin="0,0,0,6">
+                        <TextBlock Text="Chèn nhanh bước JSON:" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,6,2" />
+                        <Button x:Name="BtnInsertStepDxf" Content="+ DXF (.ipt)" Padding="6,2" Margin="0,0,4,2" Click="OnInsertStepDxfClick" />
+                        <Button x:Name="BtnInsertStepStep" Content="+ STEP (.ipt)" Padding="6,2" Margin="0,0,4,2" Click="OnInsertStepStepClick" />
+                        <Button x:Name="BtnInsertStepPdf" Content="+ PDF (.idw)" Padding="6,2" Margin="0,0,4,2" Click="OnInsertStepPdfClick" />
+                        <Button x:Name="BtnInsertStepBom" Content="+ BOM CSV (.iam)" Padding="6,2" Margin="0,0,4,2" Click="OnInsertStepBomClick" />
+                        <Button x:Name="BtnInsertStepIProp" Content="+ Ghi iProperty" Padding="6,2" Margin="0,0,4,2" Click="OnInsertStepIPropClick" />
+                        <Button x:Name="BtnInsertStepSubScenario" Content="+ Gọi kịch bản con" Padding="6,2" Margin="0,0,4,2" Click="OnInsertStepSubScenarioClick" />
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="2" Text="Nội dung kịch bản (JSON / iLogic / C# / Tập lệnh):" FontWeight="SemiBold" Margin="0,0,0,4" />
+
+                    <TextBox x:Name="EditContentTextBox"
+                             Grid.Row="3"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             AcceptsReturn="True"
+                             AcceptsTab="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             Padding="6" />
+
+                    <DockPanel Grid.Row="4" Margin="0,8,0,0">
+                        <Button x:Name="BtnSaveEditor" Content="Lưu kịch bản" DockPanel.Dock="Right" Padding="14,5" Background="#2563EB" Foreground="White" FontWeight="SemiBold" Margin="6,0,0,0" Click="OnSaveEditorClick" />
+                        <Button x:Name="BtnValidateEditor" Content="Kiểm tra hợp lệ" DockPanel.Dock="Right" Padding="10,5" Margin="6,0,0,0" Click="OnValidateEditorClick" />
+                        <Button x:Name="BtnResetEditor" Content="Tạo trắng mới" DockPanel.Dock="Left" Padding="10,5" Click="OnResetEditorClick" />
+                        <TextBlock x:Name="EditorModeStatusText" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="#475569" Text="Chế độ: Tạo mới" />
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 3: NHẬT KÝ THỰC THI -->
+            <TabItem Header="Nhật ký">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                        <Button x:Name="BtnExportLogTxt" Content="Xuất TXT" DockPanel.Dock="Right" Padding="8,3" Margin="4,0,0,0" Click="OnExportLogTxtClick" />
+                        <Button x:Name="BtnExportLogCsv" Content="Xuất CSV" DockPanel.Dock="Right" Padding="8,3" Margin="4,0,0,0" Click="OnExportLogCsvClick" />
+                        <Button x:Name="BtnClearLogs" Content="Xóa nhật ký" DockPanel.Dock="Right" Padding="8,3" Click="OnClearLogsClick" />
+                        <TextBlock x:Name="LogSummaryText" VerticalAlignment="Center" FontWeight="SemiBold" Text="Chưa có dữ liệu chạy." />
+                    </DockPanel>
+
+                    <DataGrid x:Name="LogsDataGrid"
+                              Grid.Row="1"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              GridLinesVisibility="Horizontal"
+                              HeadersVisibility="Column"
+                              BorderBrush="#CBD5E1"
+                              BorderThickness="1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Thời gian" Binding="{Binding TimeText}" Width="70" />
+                            <DataGridTextColumn Header="Mức độ" Binding="{Binding Severity}" Width="80" />
+                            <DataGridTextColumn Header="Kịch bản" Binding="{Binding ScenarioName}" Width="120" />
+                            <DataGridTextColumn Header="Bước" Binding="{Binding StepName}" Width="100" />
+                            <DataGridTextColumn Header="Nội dung" Binding="{Binding Message}" Width="2*" />
+                            <DataGridTextColumn Header="Tài liệu" Binding="{Binding DocumentName}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

@@ -1,0 +1,60 @@
+{
+  "SchemaVersion": "1.0",
+  "Description": "Chuỗi quy trình tổng hợp: gọi lồng nhiều kịch bản con theo thứ tự cho mọi loại tệp CAD",
+  "Variables": {
+    "outputDir": "{FileDir}\\Release",
+    "revision": "R01"
+  },
+  "Steps": [
+    {
+      "Order": 1,
+      "Name": "Ghi nhật ký bắt đầu chuỗi quy trình",
+      "ActionType": "LogMessage",
+      "Enabled": true,
+      "ContinueOnError": false,
+      "Parameters": {
+        "message": "Bắt đầu chạy chuỗi quy trình cho {FileNameWithExt} (Loại: {DocType})"
+      }
+    },
+    {
+      "Order": 2,
+      "Name": "Chạy kiểm tra iLogic cho Chi tiết (tự bỏ qua nếu không phải .ipt)",
+      "ActionType": "RunScenario",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "scenario": "04_ipt_health_check"
+      }
+    },
+    {
+      "Order": 3,
+      "Name": "Chạy xuất DXF + STEP cho Chi tiết (.ipt)",
+      "ActionType": "RunScenario",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "scenario": "01_ipt_sheetmetal_dxf_step"
+      }
+    },
+    {
+      "Order": 4,
+      "Name": "Chạy xuất BOM cho Cụm lắp ráp (.iam)",
+      "ActionType": "RunScenario",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "scenario": "02_iam_bom_and_sync_iprops"
+      }
+    },
+    {
+      "Order": 5,
+      "Name": "Chạy xuất PDF + DWG cho Bản vẽ (.idw/.dwg)",
+      "ActionType": "RunScenario",
+      "Enabled": true,
+      "ContinueOnError": true,
+      "Parameters": {
+        "scenario": "03_idw_publish_pdf_dwg"
+      }
+    }
+  ]
+}
