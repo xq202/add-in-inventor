@@ -49,7 +49,7 @@ namespace InventorFlow.Tests
             ScenarioRecord loaded = _repo.GetById(created.Metadata.Id);
             Assert.NotNull(loaded);
             Assert.Equal("Part Export STEP", loaded.Metadata.Name);
-            Assert.Contains("step", _repo.ReadEntryText(loaded));
+            Assert.Contains("ExportStep", _repo.ReadEntryText(loaded));
 
             // Update
             loaded.Metadata.Name = "Part Export STEP v2";

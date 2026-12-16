@@ -22,7 +22,7 @@ namespace InventorFlow.Contracts
 
         public string EntryFile { get; set; } = "workflow.json";
 
-        [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
+        [JsonProperty(ItemConverterType = typeof(StringEnumConverter), ObjectCreationHandling = ObjectCreationHandling.Replace)]
         public List<DocumentKind> TargetDocTypes { get; set; } = new List<DocumentKind> { DocumentKind.Any };
 
         [JsonConverter(typeof(StringEnumConverter))]

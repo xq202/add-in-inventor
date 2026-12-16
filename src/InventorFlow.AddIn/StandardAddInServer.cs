@@ -63,10 +63,7 @@ namespace InventorFlow.AddIn
                 _uiEvents = _inventorApp.UserInterfaceManager.UserInterfaceEvents;
                 _uiEvents.OnResetRibbonInterface += OnResetRibbonInterface;
 
-                if (firstTime)
-                {
-                    AddRibbonButtons();
-                }
+                AddRibbonButtons();
 
                 InitializeDockablePanel();
             }
@@ -224,7 +221,7 @@ namespace InventorFlow.AddIn
 
                     if (!HasButtonControl(panel, _togglePanelButton.InternalName))
                     {
-                        Inv.CommandControl ctrl = panel.CommandControls.AddButton(_togglePanelButton, useLargeIcon: true);
+                        Inv.CommandControl ctrl = panel.CommandControls.AddButton(_togglePanelButton, UseLargeIcon: true);
                         _addedControls.Add(ctrl);
                     }
                 }

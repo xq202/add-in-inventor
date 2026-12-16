@@ -19,30 +19,25 @@ InventorFlow.sln
 │   ├── InventorFlow.Executors/          # Engine thực thi: JsonWorkflow, iLogic, C# Script, .DLL Plugin, External
 │   └── InventorFlow.AddIn/              # Ribbon + Dockable WPF UI tích hợp vào Autodesk Inventor
 ├── samples/                             # Bộ 6 kịch bản mẫu thực tế (.ipt, .iam, .idw, iLogic, C#, Pipeline)
-├── installer/                           # 2 file .addin tự chọn .NET theo phiên bản + Script build/cài tự động
+├── installer/                           # Bộ cài tối giản 1-click (CaiDat.bat, GoBo.bat)
 └── tests/InventorFlow.Tests/            # Unit tests kiểm thử CRUD, Importer, Template & Orchestrator
 ```
 
 ---
 
-## 2. Phát triển trên Linux vs Build & Chạy trên Windows
+## 2. Cài đặt nhanh 1-Click trên Windows
 
-- **Trên Fedora Linux:** Bạn có thể viết, chỉnh sửa toàn bộ code C#, kịch bản mẫu và chạy `dotnet test tests/InventorFlow.Tests/InventorFlow.Tests.csproj` (nếu máy cài `dotnet-sdk-8.0`).
-- **Trên Windows (có cài Autodesk Inventor + Visual Studio 2022 hoặc .NET 8 SDK):**
-  Mở **PowerShell** tại thư mục gốc của project và chạy 1 lệnh duy nhất:
+1. Mở thư mục `installer\` và **nhấp đúp chuột** vào `CaiDat.bat` (không cần mở PowerShell hay gõ lệnh).
+2. Tệp `CaiDat.bat` sẽ tự động:
+   - Tìm hoặc tự cài `.NET 8 SDK` cục bộ (nếu máy chưa có).
+   - Quét toàn bộ phiên bản **Autodesk Inventor** đang cài (`2020–2026+`) và tự chọn bản `.NET` phù hợp (`net48` cho Inventor ≤ 2024, `net8.0-windows` cho Inventor ≥ 2025).
+   - Tự biên dịch, sinh tệp `.addin` tương ứng và cài vào `%AppData%\Autodesk\Inventor <Năm>\Addins\InventorFlow\`.
+   - Nạp sẵn 6 kịch bản mẫu vào `%AppData%\InventorFlow\Scenarios\`.
+3. Mở Autodesk Inventor → tab **Tools** → **Tự động hóa** → **Quản lý Kịch bản**.
 
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File .\installer\build-and-install.ps1
-  ```
+*(Khi cần gỡ cài đặt, nhấp đúp vào `installer\GoBo.bat`. Tùy chọn dòng lệnh nâng cao: `CaiDat.bat --all-users` cài cho mọi user; `CaiDat.bat --check` kiểm tra môi trường không ghi file.)*
 
-  Script này sẽ tự động:
-  1. Quét toàn bộ các phiên bản **Autodesk Inventor** đang cài trên máy Windows (`2020–2026+`).
-  2. Tự chọn target framework đúng (`net48` cho Inventor <= 2024, `net8.0-windows` cho Inventor >= 2025).
-  3. Tự truyền đường dẫn `Autodesk.Inventor.Interop.dll` vào quá trình build.
-  4. Copy bộ file build + file `.addin` tương ứng vào `%AppData%\Autodesk\Inventor <Năm>\Addins\InventorFlow\`.
-  5. Nạp sẵn 6 kịch bản mẫu vào `%AppData%\InventorFlow\Scenarios\`.
-
-  *(Thêm `-AllUsers` nếu muốn cài cho toàn bộ user vào `C:\ProgramData\...`, hoặc `-BuildAll` để build cả 2 bản `net48` và `net8.0-windows`).*
+- **Phát triển / Chạy test thủ công:** Chạy `dotnet test tests/InventorFlow.Tests/InventorFlow.Tests.csproj`.
 
 ---
 
@@ -56,3 +51,5 @@ InventorFlow.sln
 | `.dll` | `DllPlugin` | Nạp in-memory mọi class implement `IInventorScenarioPlugin` (không khóa file trên đĩa). |
 | `.ps1`, `.bat`, `.cmd`, `.py`, `.exe` | `ExternalProcess` | Chạy kịch bản ngoài và tự truyền biến môi trường `INVENTORFLOW_DOC_PATH`, `INVENTORFLOW_DOC_TYPE`... |
 | `.zip` hoặc Thư mục | Tự động | Giải nén/quét hàng loạt và import toàn bộ kịch bản bên trong. |
+
+Xem hướng dẫn chi tiết cách viết cho cả 5 loại kịch bản (kèm bảng 20 `ActionType`, biến hệ thống `{...}`, biến môi trường và ví dụ) tại [docs/HUONG_DAN_VIET_KICH_BAN.md](docs/HUONG_DAN_VIET_KICH_BAN.md).

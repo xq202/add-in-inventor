@@ -66,11 +66,9 @@ InventorFlow.sln
 │   ├── 04_ipt_health_check.iLogicVb               # Quy tắc iLogic kiểm tra vật liệu Generic & ghi kích thước bao
 │   ├── 05_iam_list_components.cs                  # Mã C# gọi API đếm occurrences & thống kê vật liệu (.iam)
 │   └── 06_multi_pipeline_release.json             # Chuỗi quy trình gọi lồng nhiều kịch bản con
-├── installer/                                     # Triển khai tự nhận diện phiên bản Inventor
-│   ├── InventorFlow.Net48.addin                   # Manifest tự nạp cho Inventor <= 2024 (<SupportedSoftwareVersionLessThan>29..)
-│   ├── InventorFlow.Net8.addin                    # Manifest tự nạp cho Inventor >= 2025 (<SupportedSoftwareVersionGreaterThan>28..)
-│   ├── build-and-install.ps1                      # Tự dò Inventor, chọn TFM, build, cài vào Addins & chép kịch bản mẫu
-│   └── uninstall.ps1                              # Gỡ cài đặt khỏi các phiên bản Inventor đã cài
+├── installer/                                     # Bộ cài tối giản 1-click (tự nhận diện phiên bản Inventor)
+│   ├── CaiDat.bat                                 # 1-click tự tìm/cài .NET SDK, build, sinh .addin, cài Add-in & mẫu
+│   └── GoBo.bat                                   # 1-click gỡ cài đặt khỏi các phiên bản Inventor đã cài
 └── tests/InventorFlow.Tests/                      # [net8.0, xUnit] Unit tests độc lập không cần Inventor
     ├── InventorFlow.Tests.csproj
     ├── FakeCadOperations.cs
@@ -103,10 +101,10 @@ Khi sửa hoặc mở rộng dự án, **tuyệt đối tuân thủ** các nguy�
 
 4. **Đồng bộ GUID cố định của Add-in:**
    * GUID duy nhất của Add-in là `E7A4C8B2-6F19-4D3A-9C52-8B1E4F20A6D1`.
-   * Phải khớp chính xác tại: `AddInConstants.AddInGuid`, `[Guid(...)]` trên `StandardAddInServer`, `<ClassId>` và `<ClientId>` trong `InventorFlow.Net48.addin` và `InventorFlow.Net8.addin`.
+   * Phải khớp chính xác tại: `AddInConstants.AddInGuid`, `[Guid(...)]` trên `StandardAddInServer`, và `New-AddInManifestXml` trong `installer/CaiDat.bat`.
 
-5. **Mã hóa UTF-8 BOM cho tập lệnh PowerShell:**
-   * Các tệp `.ps1` có tiếng Việt trong `installer/` **bắt buộc phải lưu dạng UTF-8 có BOM** (`0xEF 0xBB 0xBF`) và giữ `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` để Windows PowerShell 5.1 đọc không bị vỡ dấu.
+5. **Mã hóa không BOM + CRLF cho tệp `.bat` 1-click:**
+   * Các tệp `.bat` trong `installer/` (`CaiDat.bat`, `GoBo.bat`) phải bắt đầu bằng phần batch ASCII **không có UTF-8 BOM** và xuống dòng CRLF (`\r\n`) để `cmd.exe` không báo lỗi dòng đầu; phần PowerShell phía sau `#__PS_START__` được đọc bằng `[System.Text.Encoding]::UTF8`.
 
 6. **An toàn luồng & tài nguyên COM Inventor:**
    * Mọi lệnh gọi COM tới Inventor phải chạy trên STA/UI thread. Khi chạy hàng loạt (`BatchFolder`), luôn dùng `InventorDocumentSession` để bật `SilentOperation = true`, mở ẩn và đóng riêng những tài liệu do phiên chạy tự mở.
@@ -181,17 +179,18 @@ Khi sửa hoặc mở rộng dự án, **tuyệt đối tuân thủ** các nguy�
 # 1. Chạy unit tests
 dotnet test .\tests\InventorFlow.Tests\InventorFlow.Tests.csproj
 
-# 2. Tự nhận diện Inventor đang cài, build đúng bản .NET và cài Add-in + kịch bản mẫu
-powershell -ExecutionPolicy Bypass -File .\installer\build-and-install.ps1
+# 2. Cài đặt 1-click (hoặc nhấp đúp installer\CaiDat.bat trong Explorer)
+.\installer\CaiDat.bat
 
-# 3. (Tùy chọn) Build cả net48 và net8.0-windows
-powershell -ExecutionPolicy Bypass -File .\installer\build-and-install.ps1 -BuildAll
+# 3. (Tùy chọn) Kiểm tra môi trường hoặc chỉ build không cài đè khi Inventor đang mở
+.\installer\CaiDat.bat --check --no-pause
+.\installer\CaiDat.bat --build-only --no-pause
 
-# 4. Gỡ cài đặt Add-in
-powershell -ExecutionPolicy Bypass -File .\installer\uninstall.ps1
+# 4. Gỡ cài đặt Add-in (hoặc nhấp đúp installer\GoBo.bat)
+.\installer\GoBo.bat
 ```
 
 ### Trên Linux (kiểm tra trước khi bàn giao thay đổi)
-* Kiểm tra XML toàn bộ `.props`, `.csproj`, `.xaml`, `.addin` bằng `xmllint --noout`.
+* Kiểm tra XML toàn bộ `.props`, `.csproj`, `.xaml` bằng `xmllint --noout`.
 * Kiểm tra JSON trong `samples/` bằng `python3 -m json.tool`.
-* Đảm bảo `installer/*.ps1` giữ nguyên UTF-8 BOM (`0xEF 0xBB 0xBF`) và không lọt API `.NET 8`-only vào `src/`.
+* Đảm bảo `installer/*.bat` không có UTF-8 BOM ở đầu tệp, giữ CRLF và không lọt API `.NET 8`-only vào `src/`.
